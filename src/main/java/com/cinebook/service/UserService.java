@@ -8,7 +8,7 @@ import com.cinebook.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.cinebook.exception.ResourceNotFoundException;
 import java.util.List;
 import java.util.Locale;
 
@@ -27,7 +27,7 @@ public class UserService {
         String email = normalizeEmail(request.getEmail());
 
         if (userRepository.existsByEmailIgnoreCase(email)) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "User already exists with email: " + email);
         }
 
@@ -76,7 +76,7 @@ public class UserService {
         userRepository.findByEmailIgnoreCase(email)
                 .filter(existing -> !existing.getId().equals(id))
                 .ifPresent(existing -> {
-                    throw new RuntimeException(
+                    throw new ResourceNotFoundException(
                             "Email already used by another user");
                 });
 

@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import com.cinebook.exception.ResourceNotFoundException;
 
 @Service
 public class BookingService {
@@ -45,7 +46,7 @@ public class BookingService {
         Set<Long> uniqueIds = new HashSet<>(requestedIds);
 
         if (uniqueIds.size() != requestedIds.size()) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Duplicate seat IDs are not allowed");
         }
 
@@ -61,7 +62,7 @@ public class BookingService {
                         requestedIds);
 
         if (showSeats.size() != requestedIds.size()) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "One or more selected seats do not exist");
         }
 
@@ -71,13 +72,13 @@ public class BookingService {
 
             // Every seat must belong to the requested show.
             if (!showSeat.getShow().getId().equals(showId)) {
-                throw new RuntimeException(
+                throw new ResourceNotFoundException(
                         "Selected seat does not belong to this show");
             }
 
             // Check availability.
             if (showSeat.getStatus() != SeatStatus.AVAILABLE) {
-                throw new RuntimeException(
+                throw new ResourceNotFoundException(
                         "Seat " +
                                 showSeat.getSeat().getSeatNumber() +
                                 " is not available");

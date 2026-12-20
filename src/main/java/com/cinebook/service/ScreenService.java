@@ -9,7 +9,7 @@ import com.cinebook.repository.ScreenRepository;
 import com.cinebook.repository.TheatreRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.cinebook.exception.ResourceNotFoundException;
 import java.util.List;
 
 @Service
@@ -70,7 +70,7 @@ public class ScreenService {
     public List<ScreenResponse> getScreensByTheatre(Long theatreId) {
 
         if (!theatreRepository.existsById(theatreId)) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Theatre not found with id: " + theatreId);
         }
 

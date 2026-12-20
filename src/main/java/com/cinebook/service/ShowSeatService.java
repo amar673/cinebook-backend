@@ -6,6 +6,7 @@ import com.cinebook.entity.*;
 import com.cinebook.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.cinebook.exception.ResourceNotFoundException;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class ShowSeatService {
 
         Show show = showRepository.findById(showId)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new  ResourceNotFoundException(
                                 "Show not found with id: " + showId));
 
         Long screenId = show.getScreen().getId();
@@ -71,7 +72,7 @@ public class ShowSeatService {
     public List<ShowSeatResponse> getShowSeats(Long showId) {
 
         if (!showRepository.existsById(showId)) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Show not found with id: " + showId);
         }
 

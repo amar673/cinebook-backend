@@ -9,7 +9,7 @@ import com.cinebook.repository.ScreenRepository;
 import com.cinebook.repository.SeatRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.cinebook.exception.ResourceNotFoundException;
 import java.util.List;
 
 @Service
@@ -41,7 +41,7 @@ public class SeatService {
                 );
 
         if (seatExists) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Seat already exists with number: " + request.getSeatNumber());
         }
 
@@ -82,7 +82,7 @@ public class SeatService {
     public List<SeatResponse> getSeatsByScreen(Long screenId) {
 
         if (!screenRepository.existsById(screenId)) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Screen not found with id: " + screenId);
         }
 

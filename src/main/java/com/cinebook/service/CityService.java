@@ -3,6 +3,7 @@ package com.cinebook.service;
 import com.cinebook.entity.City;
 import com.cinebook.repository.CityRepository;
 import org.springframework.stereotype.Service;
+import com.cinebook.exception.ResourceNotFoundException;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -29,6 +30,6 @@ public class CityService {
     public City getCityById(Long id) {
         return cityRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("City not found with id: " + id));
+                        new ResourceNotFoundException("City not found with id: " + id));
     }
 }

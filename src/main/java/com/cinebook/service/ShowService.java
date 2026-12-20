@@ -6,9 +6,12 @@ import com.cinebook.dto.ShowResponse;
 import com.cinebook.entity.Movie;
 import com.cinebook.entity.Screen;
 import com.cinebook.entity.Show;
+import com.cinebook.exception.BusinessException;
+import com.cinebook.exception.ResourceNotFoundException;
 import com.cinebook.repository.MovieRepository;
 import com.cinebook.repository.ScreenRepository;
 import com.cinebook.repository.ShowRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,20 +38,36 @@ public class ShowService {
     @Transactional
     public ShowResponse createShow(ShowRequest request) {
 
+        // Validate show timing
         if (!request.getEndTime().isAfter(request.getStartTime())) {
-            throw new RuntimeException(
+            throw new BusinessException(
                     "End time must be after start time");
         }
 
+        // Check movie exists
         Movie movie = movieRepository.findById(request.getMovieId())
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "Movie not found with id: " + request.getMovieId()));
+                        new ResourceNotFoundException(
+                                "Movie not found with id: "
+                                        + request.getMovieId()));
 
+        // Check screen exists
         Screen screen = screenRepository.findById(request.getScreenId())
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "Screen not found with id: " + request.getScreenId()));
+                        new ResourceNotFoundException(
+                                "Screen not found with id: "
+                                        + request.getScreenId()));
+
+        // Check overlapping shows
+        if (showRepository.existsOverlappingShow(
+                request.getScreenId(),
+                request.getShowDate(),
+                request.getStartTime(),
+                request.getEndTime())) {
+
+            throw new BusinessException(
+                    "Another show already exists during this time on the selected screen");
+        }
 
         Show show = new Show();
 
@@ -77,7 +96,7 @@ public class ShowService {
 
         Show show = showRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Show not found with id: " + id));
 
         return mapToResponse(show);
@@ -87,7 +106,7 @@ public class ShowService {
     public List<ShowResponse> getShowsByMovie(Long movieId) {
 
         if (!movieRepository.existsById(movieId)) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Movie not found with id: " + movieId);
         }
 
@@ -101,7 +120,7 @@ public class ShowService {
     public List<ShowResponse> getShowsByScreen(Long screenId) {
 
         if (!screenRepository.existsById(screenId)) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Screen not found with id: " + screenId);
         }
 

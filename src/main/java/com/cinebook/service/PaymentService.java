@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import com.cinebook.exception.ResourceNotFoundException;
 
 @Service
 public class PaymentService {
@@ -49,7 +50,7 @@ public class PaymentService {
 
         // Only pending bookings can be paid.
         if (booking.getStatus() != BookingStatus.PENDING) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Booking is not pending. Current status: "
                             + booking.getStatus());
         }
@@ -57,7 +58,7 @@ public class PaymentService {
         if (paymentRepository.existsByBookingId(
                 booking.getId())) {
 
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "Payment already exists for this booking");
         }
 
@@ -66,7 +67,7 @@ public class PaymentService {
                         booking.getId());
 
         if (bookingSeats.isEmpty()) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "No seats found for this booking");
         }
 
@@ -80,7 +81,7 @@ public class PaymentService {
                         showSeatIds);
 
         if (showSeats.size() != showSeatIds.size()) {
-            throw new RuntimeException(
+            throw new ResourceNotFoundException(
                     "One or more booking seats were not found");
         }
 
@@ -88,7 +89,7 @@ public class PaymentService {
         for (ShowSeat seat : showSeats) {
 
             if (seat.getStatus() != SeatStatus.LOCKED) {
-                throw new RuntimeException(
+                throw new ResourceNotFoundException(
                         "A booking seat is no longer locked");
             }
         }

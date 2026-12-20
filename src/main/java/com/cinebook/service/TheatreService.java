@@ -9,7 +9,7 @@ import com.cinebook.repository.CityRepository;
 import com.cinebook.repository.TheatreRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.cinebook.exception.ResourceNotFoundException;
 import java.util.List;
 
 @Service
@@ -71,7 +71,7 @@ public class TheatreService {
     public List<TheatreResponse> getTheatresByCity(Long cityId) {
 
         if (!cityRepository.existsById(cityId)) {
-            throw new RuntimeException("City not found with id: " + cityId);
+            throw new ResourceNotFoundException("City not found with id: " + cityId);
         }
 
         return theatreRepository.findByCityId(cityId)
