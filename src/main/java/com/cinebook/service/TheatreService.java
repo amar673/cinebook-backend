@@ -7,9 +7,11 @@ import com.cinebook.entity.City;
 import com.cinebook.entity.Theatre;
 import com.cinebook.repository.CityRepository;
 import com.cinebook.repository.TheatreRepository;
+import com.cinebook.exception.ResourceNotFoundException;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.cinebook.exception.ResourceNotFoundException;
+
 import java.util.List;
 
 @Service
@@ -31,7 +33,7 @@ public class TheatreService {
 
         City city = cityRepository.findById(request.getCityId())
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "City not found with id: " + request.getCityId()));
 
         Theatre theatre = new Theatre();
@@ -61,17 +63,53 @@ public class TheatreService {
 
         Theatre theatre = theatreRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Theatre not found with id: " + id));
 
         return mapToResponse(theatre);
+    }
+
+    @Transactional
+    public TheatreResponse updateTheatre(Long id, TheatreRequest request) {
+
+        Theatre theatre = theatreRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Theatre not found with id: " + id));
+
+        City city = cityRepository.findById(request.getCityId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "City not found with id: " + request.getCityId()));
+
+        theatre.setName(request.getName());
+        theatre.setAddress(request.getAddress());
+        theatre.setTotalScreens(request.getTotalScreens());
+        theatre.setFacilities(request.getFacilities());
+        theatre.setCity(city);
+
+        Theatre updatedTheatre = theatreRepository.save(theatre);
+
+        return mapToResponse(updatedTheatre);
+    }
+
+    @Transactional
+    public void deleteTheatre(Long id) {
+
+        Theatre theatre = theatreRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Theatre not found with id: " + id));
+
+        theatreRepository.delete(theatre);
     }
 
     @Transactional(readOnly = true)
     public List<TheatreResponse> getTheatresByCity(Long cityId) {
 
         if (!cityRepository.existsById(cityId)) {
-            throw new ResourceNotFoundException("City not found with id: " + cityId);
+            throw new ResourceNotFoundException(
+                    "City not found with id: " + cityId);
         }
 
         return theatreRepository.findByCityId(cityId)

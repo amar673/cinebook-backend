@@ -17,6 +17,11 @@ public class Booking {
     @JoinColumn(name = "show_id", nullable = false)
     private Show show;
 
+    // The user who created this booking
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
@@ -26,6 +31,12 @@ public class Booking {
 
     @Column(nullable = false)
     private LocalDateTime bookingTime;
+
+    // Ticket check-in details
+    @Column(nullable = false)
+    private boolean checkedIn = false;
+
+    private LocalDateTime checkedInAt;
 
     public Booking() {
     }
@@ -40,6 +51,14 @@ public class Booking {
 
     public void setShow(Show show) {
         this.show = show;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public BigDecimal getTotalAmount() {
@@ -64,5 +83,21 @@ public class Booking {
 
     public void setBookingTime(LocalDateTime bookingTime) {
         this.bookingTime = bookingTime;
+    }
+
+    public boolean isCheckedIn() {
+        return checkedIn;
+    }
+
+    public void setCheckedIn(boolean checkedIn) {
+        this.checkedIn = checkedIn;
+    }
+
+    public LocalDateTime getCheckedInAt() {
+        return checkedInAt;
+    }
+
+    public void setCheckedInAt(LocalDateTime checkedInAt) {
+        this.checkedInAt = checkedInAt;
     }
 }

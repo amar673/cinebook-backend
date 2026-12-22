@@ -2,18 +2,16 @@
 package com.cinebook.repository;
 
 import com.cinebook.entity.Booking;
-
 import jakarta.persistence.LockModeType;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
-public interface BookingRepository
-        extends JpaRepository<Booking, Long> {
+public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
@@ -23,4 +21,9 @@ public interface BookingRepository
     Optional<Booking> findByIdForUpdate(
             @Param("bookingId") Long bookingId
     );
+
+    List<Booking> findByUserId(Long userId);
+
+    // Check whether a show has any bookings.
+    boolean existsByShowId(Long showId);
 }

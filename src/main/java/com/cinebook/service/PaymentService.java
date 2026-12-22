@@ -3,19 +3,17 @@ package com.cinebook.service;
 
 import com.cinebook.dto.PaymentRequest;
 import com.cinebook.dto.PaymentResponse;
-
 import com.cinebook.entity.*;
-
 import com.cinebook.repository.*;
+import com.cinebook.exception.ResourceNotFoundException;
 
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import com.cinebook.exception.ResourceNotFoundException;
-
 @Service
 public class PaymentService {
 
@@ -23,17 +21,20 @@ public class PaymentService {
     private final BookingRepository bookingRepository;
     private final BookingSeatRepository bookingSeatRepository;
     private final ShowSeatRepository showSeatRepository;
+    private final UserRepository userRepository;
 
     public PaymentService(
             PaymentRepository paymentRepository,
             BookingRepository bookingRepository,
             BookingSeatRepository bookingSeatRepository,
-            ShowSeatRepository showSeatRepository) {
+            ShowSeatRepository showSeatRepository,
+            UserRepository userRepository) {
 
         this.paymentRepository = paymentRepository;
         this.bookingRepository = bookingRepository;
         this.bookingSeatRepository = bookingSeatRepository;
         this.showSeatRepository = showSeatRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
@@ -47,6 +48,7 @@ public class PaymentService {
                         new RuntimeException(
                                 "Booking not found with id: "
                                         + request.getBookingId()));
+        validateBookingOwnership(booking);
 
         // Only pending bookings can be paid.
         if (booking.getStatus() != BookingStatus.PENDING) {
@@ -149,7 +151,20 @@ public class PaymentService {
 
         return mapToResponse(finalPayment);
     }
+    private void validateBookingOwnership(Booking booking) {
 
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        if (booking.getUser() == null ||
+                !booking.getUser().getEmail().equalsIgnoreCase(email)) {
+
+            throw new ResourceNotFoundException(
+                    "Booking not found with id: " + booking.getId());
+        }
+    }
     @Transactional(readOnly = true)
     public PaymentResponse getPaymentById(Long paymentId) {
 
@@ -158,20 +173,20 @@ public class PaymentService {
                         new RuntimeException(
                                 "Payment not found with id: "
                                         + paymentId));
+        validateBookingOwnership(payment.getBooking());
 
         return mapToResponse(payment);
     }
 
     @Transactional(readOnly = true)
-    public PaymentResponse getPaymentByBookingId(
-            Long bookingId) {
+    public PaymentResponse getPaymentByBookingId(Long bookingId) {
 
-        Payment payment =
-                paymentRepository.findByBookingId(bookingId)
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "Payment not found for booking: "
-                                                + bookingId));
+        Payment payment = paymentRepository.findByBookingId(bookingId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Payment not found for booking: " + bookingId));
+
+        validateBookingOwnership(payment.getBooking());
 
         return mapToResponse(payment);
     }

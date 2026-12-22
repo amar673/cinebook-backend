@@ -2,13 +2,24 @@
 package com.cinebook.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 public class BookingResponse {
 
     private Long bookingId;
     private Long showId;
+
+    private String movieTitle;
+    private String theatreName;
+    private String screenName;
+
+    private LocalDate showDate;
+    private LocalTime startTime;
+    private LocalTime endTime;
+
     private List<String> seatNumbers;
     private BigDecimal totalAmount;
     private String status;
@@ -17,6 +28,12 @@ public class BookingResponse {
     public BookingResponse(
             Long bookingId,
             Long showId,
+            String movieTitle,
+            String theatreName,
+            String screenName,
+            LocalDate showDate,
+            LocalTime startTime,
+            LocalTime endTime,
             List<String> seatNumbers,
             BigDecimal totalAmount,
             String status,
@@ -24,6 +41,12 @@ public class BookingResponse {
 
         this.bookingId = bookingId;
         this.showId = showId;
+        this.movieTitle = movieTitle;
+        this.theatreName = theatreName;
+        this.screenName = screenName;
+        this.showDate = showDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
         this.seatNumbers = seatNumbers;
         this.totalAmount = totalAmount;
         this.status = status;
@@ -36,6 +59,30 @@ public class BookingResponse {
 
     public Long getShowId() {
         return showId;
+    }
+
+    public String getMovieTitle() {
+        return movieTitle;
+    }
+
+    public String getTheatreName() {
+        return theatreName;
+    }
+
+    public String getScreenName() {
+        return screenName;
+    }
+
+    public LocalDate getShowDate() {
+        return showDate;
+    }
+
+    public LocalTime getStartTime() {
+        return startTime;
+    }
+
+    public LocalTime getEndTime() {
+        return endTime;
     }
 
     public List<String> getSeatNumbers() {
