@@ -12,10 +12,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-
+import org.springframework.security.authentication.DisabledException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import com.cinebook.exception.AdminAccountModificationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -35,7 +36,18 @@ public class GlobalExceptionHandler {
                 validationErrors
         );
     }
+    @ExceptionHandler(AdminAccountModificationException.class)
+    public ResponseEntity<?> handleAdminAccountModification(
+            AdminAccountModificationException ex) {
 
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", ex.getMessage()));
+    }
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<?> handleDisabledException(DisabledException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "Your account is inactive. Please contact support."));
+    }
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleNotFound(
             ResourceNotFoundException ex,

@@ -1,3 +1,4 @@
+
 package com.cinebook.entity;
 
 import jakarta.persistence.*;
@@ -37,6 +38,9 @@ public class Movie {
 
     @NotBlank(message = "Certification is required")
     private String certification;
+
+    @Size(max = 1000, message = "Poster URL is too long")
+    private String posterUrl;
 
     public Movie() {
     }
@@ -99,5 +103,13 @@ public class Movie {
 
     public void setCertification(String certification) {
         this.certification = certification;
+    }
+
+    public String getPosterUrl() {
+        return posterUrl;
+    }
+
+    public void setPosterUrl(String posterUrl) {
+        this.posterUrl = posterUrl;
     }
 }

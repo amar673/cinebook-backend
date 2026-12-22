@@ -36,6 +36,10 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    // New field for account management
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean active = true;
+
     public User() {
     }
 
@@ -88,8 +92,15 @@ public class User {
         this.role = role;
     }
 
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

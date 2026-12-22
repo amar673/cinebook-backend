@@ -46,6 +46,7 @@ public class MovieService {
         existingMovie.setDurationMinutes(updatedMovie.getDurationMinutes());
         existingMovie.setReleaseDate(updatedMovie.getReleaseDate());
         existingMovie.setCertification(updatedMovie.getCertification());
+        existingMovie.setPosterUrl(updatedMovie.getPosterUrl());
 
         return movieRepository.save(existingMovie);
     }
