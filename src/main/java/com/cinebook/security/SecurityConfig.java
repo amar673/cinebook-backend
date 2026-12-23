@@ -1,4 +1,3 @@
-
 package com.cinebook.security;
 
 import java.util.List;
@@ -46,7 +45,10 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:4200")
+                List.of(
+                        "http://localhost:4200",
+                        "https://cinebook-frontend-pied.vercel.app"
+                )
         );
 
         configuration.setAllowedMethods(
@@ -104,7 +106,6 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/shows/**")
                         .hasRole("ADMIN")
-
 
                         .anyRequest().authenticated()
                 )
