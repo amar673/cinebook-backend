@@ -1,12 +1,16 @@
+
 package com.cinebook.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Movie {
@@ -44,6 +48,15 @@ public class Movie {
     @Size(max = 1000, message = "Banner image URL is too long")
     @Column(name = "banner_image_url", length = 1000)
     private String bannerImageUrl;
+
+    @Valid
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "movie_credits",
+            joinColumns = @JoinColumn(name = "movie_id")
+    )
+    @OrderColumn(name = "display_order")
+    private List<MovieCredit> castAndCrew = new ArrayList<>();
 
     public Movie() {
     }
@@ -122,5 +135,15 @@ public class Movie {
 
     public void setBannerImageUrl(String bannerImageUrl) {
         this.bannerImageUrl = bannerImageUrl;
+    }
+
+    public List<MovieCredit> getCastAndCrew() {
+        return castAndCrew;
+    }
+
+    public void setCastAndCrew(List<MovieCredit> castAndCrew) {
+        this.castAndCrew = castAndCrew != null
+                ? castAndCrew
+                : new ArrayList<>();
     }
 }
