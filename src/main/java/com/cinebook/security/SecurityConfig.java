@@ -1,3 +1,4 @@
+
 package com.cinebook.security;
 
 import java.util.List;
@@ -49,13 +50,20 @@ public class SecurityConfig {
                 "https://cinebook-frontend-pied.vercel.app"
         ));
 
-        configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
-        );
+        configuration.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PATCH",
+                "OPTIONS"
+        ));
 
-        configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type", "Accept")
-        );
+        configuration.setAllowedHeaders(List.of("*"));
+
+        configuration.setExposedHeaders(List.of(
+                "Authorization"
+        ));
 
         configuration.setAllowCredentials(true);
 
@@ -72,58 +80,86 @@ public class SecurityConfig {
             HttpSecurity http) throws Exception {
 
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(csrf -> csrf.disable())
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource())
                 )
+
+                .csrf(csrf -> csrf.disable())
+
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
+                )
+
                 .authorizeHttpRequests(auth -> auth
 
+                        // Allow browser CORS preflight requests
+                        .requestMatchers(
+                                HttpMethod.OPTIONS, "/**"
+                        ).permitAll()
+
+                        // Public endpoints
                         .requestMatchers(
                                 "/api/v1/health",
                                 "/api/v1/auth/**"
                         ).permitAll()
 
+                        // Public GET endpoints
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/v1/movies", "/api/v1/movies/**",
-                                "/api/v1/theatres", "/api/v1/theatres/**",
-                                "/api/v1/screens", "/api/v1/screens/**",
-                                "/api/v1/shows", "/api/v1/shows/**",
-                                "/api/v1/show-seats", "/api/v1/show-seats/**"
+                                "/api/v1/movies",
+                                "/api/v1/movies/**",
+                                "/api/v1/theatres",
+                                "/api/v1/theatres/**",
+                                "/api/v1/screens",
+                                "/api/v1/screens/**",
+                                "/api/v1/shows",
+                                "/api/v1/shows/**",
+                                "/api/v1/show-seats",
+                                "/api/v1/show-seats/**"
                         ).permitAll()
 
+                        // Admin-only endpoints
                         .requestMatchers(
                                 "/api/v1/admin/**",
                                 "/api/v1/tickets/verify/**"
                         ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.POST, "/api/v1/movies"
+                                HttpMethod.POST,
+                                "/api/v1/movies"
                         ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.PUT, "/api/v1/movies/**"
+                                HttpMethod.PUT,
+                                "/api/v1/movies/**"
                         ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.DELETE, "/api/v1/movies/**"
+                                HttpMethod.DELETE,
+                                "/api/v1/movies/**"
                         ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.POST, "/api/v1/shows"
+                                HttpMethod.POST,
+                                "/api/v1/shows"
                         ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.PUT, "/api/v1/shows/**"
+                                HttpMethod.PUT,
+                                "/api/v1/shows/**"
                         ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.DELETE, "/api/v1/shows/**"
+                                HttpMethod.DELETE,
+                                "/api/v1/shows/**"
                         ).hasRole("ADMIN")
 
+                        // All remaining endpoints require authentication
                         .anyRequest().authenticated()
                 )
+
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
