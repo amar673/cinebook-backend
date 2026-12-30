@@ -1,4 +1,3 @@
-
 package com.cinebook.service;
 
 import com.cinebook.entity.Movie;
@@ -47,6 +46,7 @@ public class MovieService {
         existingMovie.setReleaseDate(updatedMovie.getReleaseDate());
         existingMovie.setCertification(updatedMovie.getCertification());
         existingMovie.setPosterUrl(updatedMovie.getPosterUrl());
+        existingMovie.setBannerImageUrl(updatedMovie.getBannerImageUrl());
 
         return movieRepository.save(existingMovie);
     }

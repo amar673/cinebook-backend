@@ -13,6 +13,7 @@ public class BookingResponse {
     private Long showId;
 
     private String movieTitle;
+    private String posterUrl;
     private String theatreName;
     private String screenName;
 
@@ -29,6 +30,7 @@ public class BookingResponse {
             Long bookingId,
             Long showId,
             String movieTitle,
+            String posterUrl,
             String theatreName,
             String screenName,
             LocalDate showDate,
@@ -42,6 +44,7 @@ public class BookingResponse {
         this.bookingId = bookingId;
         this.showId = showId;
         this.movieTitle = movieTitle;
+        this.posterUrl = posterUrl;
         this.theatreName = theatreName;
         this.screenName = screenName;
         this.showDate = showDate;
@@ -63,6 +66,10 @@ public class BookingResponse {
 
     public String getMovieTitle() {
         return movieTitle;
+    }
+
+    public String getPosterUrl() {
+        return posterUrl;
     }
 
     public String getTheatreName() {

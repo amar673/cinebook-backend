@@ -40,7 +40,6 @@ public class BookingService {
         this.userRepository = userRepository;
     }
 
-    // Get currently authenticated database user
     private User getCurrentUser() {
 
         String email = SecurityContextHolder
@@ -54,7 +53,6 @@ public class BookingService {
                                 "Authenticated user not found"));
     }
 
-    // Create booking for logged-in user
     @Transactional
     public BookingResponse createBooking(BookingRequest request) {
 
@@ -63,7 +61,6 @@ public class BookingService {
         Long showId = request.getShowId();
         List<Long> requestedIds = request.getShowSeatIds();
 
-        // Prevent duplicate seat IDs
         Set<Long> uniqueIds = new HashSet<>(requestedIds);
 
         if (uniqueIds.size() != requestedIds.size()) {
@@ -71,16 +68,13 @@ public class BookingService {
                     "Duplicate seat IDs are not allowed");
         }
 
-        // Validate show
         Show show = showRepository.findById(showId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Show not found with id: " + showId));
 
-        // Lock requested seats
         List<ShowSeat> showSeats =
-                showSeatRepository.findAllByIdsForUpdate(
-                        requestedIds);
+                showSeatRepository.findAllByIdsForUpdate(requestedIds);
 
         if (showSeats.size() != requestedIds.size()) {
             throw new ResourceNotFoundException(
@@ -89,7 +83,6 @@ public class BookingService {
 
         BigDecimal totalAmount = BigDecimal.ZERO;
 
-        // Validate seats and calculate amount
         for (ShowSeat showSeat : showSeats) {
 
             if (!showSeat.getShow().getId().equals(showId)) {
@@ -107,7 +100,6 @@ public class BookingService {
             totalAmount = totalAmount.add(showSeat.getPrice());
         }
 
-        // Create booking
         Booking booking = new Booking();
 
         booking.setUser(currentUser);
@@ -118,7 +110,6 @@ public class BookingService {
 
         Booking savedBooking = bookingRepository.save(booking);
 
-        // Lock seats and create booking-seat relationships
         for (ShowSeat showSeat : showSeats) {
 
             showSeat.setStatus(SeatStatus.LOCKED);
@@ -134,7 +125,6 @@ public class BookingService {
         return mapToResponse(savedBooking, showSeats);
     }
 
-    // Get one booking, only if it belongs to logged-in user
     @Transactional(readOnly = true)
     public BookingResponse getBookingById(Long bookingId) {
 
@@ -162,7 +152,6 @@ public class BookingService {
         return mapToResponse(booking, showSeats);
     }
 
-    // Get only logged-in user's bookings
     @Transactional(readOnly = true)
     public List<BookingResponse> getAllBookings() {
 
@@ -176,47 +165,41 @@ public class BookingService {
                             bookingSeatRepository.findByBookingId(
                                     booking.getId());
 
-                    List<ShowSeat> showSeats =
-                            bookingSeats.stream()
-                                    .map(BookingSeat::getShowSeat)
-                                    .toList();
+                    List<ShowSeat> showSeats = bookingSeats.stream()
+                            .map(BookingSeat::getShowSeat)
+                            .toList();
 
                     return mapToResponse(booking, showSeats);
                 })
                 .toList();
     }
 
-    // Convert entity into response DTO
-
     private BookingResponse mapToResponse(
             Booking booking,
             List<ShowSeat> showSeats) {
 
-        // Get show details
         Show show = booking.getShow();
 
-        // Get movie details
-        String movieTitle = show.getMovie().getTitle();
+        Movie movie = show.getMovie();
 
-        // Get screen details
+        String movieTitle = movie.getTitle();
+        String posterUrl = movie.getPosterUrl();
+
         Screen screen = show.getScreen();
 
         String screenName = screen.getName();
-
-        // Get theatre details
         String theatreName = screen.getTheatre().getName();
 
-        // Get selected seat numbers
         List<String> seatNumbers = showSeats.stream()
                 .map(showSeat ->
                         showSeat.getSeat().getSeatNumber())
                 .toList();
 
-        // Return complete booking response
         return new BookingResponse(
                 booking.getId(),
                 show.getId(),
                 movieTitle,
+                posterUrl,
                 theatreName,
                 screenName,
                 show.getShowDate(),
@@ -228,5 +211,4 @@ public class BookingService {
                 booking.getBookingTime()
         );
     }
-
 }

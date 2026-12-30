@@ -1,4 +1,3 @@
-
 package com.cinebook.entity;
 
 import jakarta.persistence.*;
@@ -41,6 +40,10 @@ public class Movie {
 
     @Size(max = 1000, message = "Poster URL is too long")
     private String posterUrl;
+
+    @Size(max = 1000, message = "Banner image URL is too long")
+    @Column(name = "banner_image_url", length = 1000)
+    private String bannerImageUrl;
 
     public Movie() {
     }
@@ -111,5 +114,13 @@ public class Movie {
 
     public void setPosterUrl(String posterUrl) {
         this.posterUrl = posterUrl;
+    }
+
+    public String getBannerImageUrl() {
+        return bannerImageUrl;
+    }
+
+    public void setBannerImageUrl(String bannerImageUrl) {
+        this.bannerImageUrl = bannerImageUrl;
     }
 }

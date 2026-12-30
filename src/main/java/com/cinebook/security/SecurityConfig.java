@@ -44,12 +44,10 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of(
-                        "http://localhost:4200",
-                        "https://cinebook-frontend-pied.vercel.app"
-                )
-        );
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:4200",
+                "https://cinebook-frontend-pied.vercel.app"
+        ));
 
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
@@ -95,17 +93,34 @@ public class SecurityConfig {
                                 "/api/v1/show-seats", "/api/v1/show-seats/**"
                         ).permitAll()
 
-                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/v1/tickets/verify/**").hasRole("ADMIN")
+                        .requestMatchers(
+                                "/api/v1/admin/**",
+                                "/api/v1/tickets/verify/**"
+                        ).hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.POST, "/api/v1/shows")
-                        .hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.POST, "/api/v1/movies"
+                        ).hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/shows/**")
-                        .hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.PUT, "/api/v1/movies/**"
+                        ).hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/shows/**")
-                        .hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.DELETE, "/api/v1/movies/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.POST, "/api/v1/shows"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PUT, "/api/v1/shows/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE, "/api/v1/shows/**"
+                        ).hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )
