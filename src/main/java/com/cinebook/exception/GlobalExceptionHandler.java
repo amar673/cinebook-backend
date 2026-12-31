@@ -3,7 +3,7 @@ package com.cinebook.exception;
 
 import com.cinebook.dto.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
-
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -136,6 +136,18 @@ public class GlobalExceptionHandler {
                 .body(createResponse(
                         HttpStatus.CONFLICT,
                         "Database constraint violation. Check duplicate or related records.",
+                        request,
+                        null
+                ));
+    }@ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorResponse> handleAuthenticationException(
+            AuthenticationException ex,
+            HttpServletRequest request) {
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(createResponse(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid email or password. Please try again.",
                         request,
                         null
                 ));

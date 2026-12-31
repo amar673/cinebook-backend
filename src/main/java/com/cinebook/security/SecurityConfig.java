@@ -2,7 +2,8 @@
 package com.cinebook.security;
 
 import java.util.List;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -85,6 +86,11 @@ public class SecurityConfig {
                 )
 
                 .csrf(csrf -> csrf.disable())
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
+                        )
+                )
 
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
