@@ -100,13 +100,16 @@ public class BookingService {
             totalAmount = totalAmount.add(showSeat.getPrice());
         }
 
+        LocalDateTime now = LocalDateTime.now();
+
         Booking booking = new Booking();
 
         booking.setUser(currentUser);
         booking.setShow(show);
         booking.setTotalAmount(totalAmount);
         booking.setStatus(BookingStatus.PENDING);
-        booking.setBookingTime(LocalDateTime.now());
+        booking.setBookingTime(now);
+        booking.setExpiresAt(now.plusMinutes(5));
 
         Booking savedBooking = bookingRepository.save(booking);
 
@@ -179,7 +182,6 @@ public class BookingService {
             List<ShowSeat> showSeats) {
 
         Show show = booking.getShow();
-
         Movie movie = show.getMovie();
 
         String movieTitle = movie.getTitle();
@@ -208,7 +210,8 @@ public class BookingService {
                 seatNumbers,
                 booking.getTotalAmount(),
                 booking.getStatus().name(),
-                booking.getBookingTime()
+                booking.getBookingTime(),
+                booking.getExpiresAt()
         );
     }
 }

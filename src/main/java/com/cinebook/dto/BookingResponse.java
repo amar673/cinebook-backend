@@ -25,6 +25,7 @@ public class BookingResponse {
     private BigDecimal totalAmount;
     private String status;
     private LocalDateTime bookingTime;
+    private LocalDateTime expiresAt;
 
     public BookingResponse(
             Long bookingId,
@@ -39,7 +40,8 @@ public class BookingResponse {
             List<String> seatNumbers,
             BigDecimal totalAmount,
             String status,
-            LocalDateTime bookingTime) {
+            LocalDateTime bookingTime,
+            LocalDateTime expiresAt) {
 
         this.bookingId = bookingId;
         this.showId = showId;
@@ -54,6 +56,7 @@ public class BookingResponse {
         this.totalAmount = totalAmount;
         this.status = status;
         this.bookingTime = bookingTime;
+        this.expiresAt = expiresAt;
     }
 
     public Long getBookingId() {
@@ -106,5 +109,9 @@ public class BookingResponse {
 
     public LocalDateTime getBookingTime() {
         return bookingTime;
+    }
+
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
     }
 }

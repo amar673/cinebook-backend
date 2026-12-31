@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+
 @Service
 public class PaymentService {
 
@@ -38,35 +39,30 @@ public class PaymentService {
     }
 
     @Transactional
-    public PaymentResponse processPayment(
-            PaymentRequest request) {
+    public PaymentResponse processPayment(PaymentRequest request) {
 
-        // Lock booking to prevent concurrent processing.
         Booking booking = bookingRepository
                 .findByIdForUpdate(request.getBookingId())
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Booking not found with id: "
                                         + request.getBookingId()));
+
         validateBookingOwnership(booking);
 
-        // Only pending bookings can be paid.
         if (booking.getStatus() != BookingStatus.PENDING) {
             throw new ResourceNotFoundException(
                     "Booking is not pending. Current status: "
                             + booking.getStatus());
         }
 
-        if (paymentRepository.existsByBookingId(
-                booking.getId())) {
-
+        if (paymentRepository.existsByBookingId(booking.getId())) {
             throw new ResourceNotFoundException(
                     "Payment already exists for this booking");
         }
 
         List<BookingSeat> bookingSeats =
-                bookingSeatRepository.findByBookingId(
-                        booking.getId());
+                bookingSeatRepository.findByBookingId(booking.getId());
 
         if (bookingSeats.isEmpty()) {
             throw new ResourceNotFoundException(
@@ -75,19 +71,46 @@ public class PaymentService {
 
         List<Long> showSeatIds = bookingSeats.stream()
                 .map(item -> item.getShowSeat().getId())
+                .sorted()
                 .toList();
 
-        // Lock all seats in a consistent order.
         List<ShowSeat> showSeats =
-                showSeatRepository.findAllByIdsForUpdate(
-                        showSeatIds);
+                showSeatRepository.findAllByIdsForUpdate(showSeatIds);
 
         if (showSeats.size() != showSeatIds.size()) {
             throw new ResourceNotFoundException(
                     "One or more booking seats were not found");
         }
 
-        // Verify seats are still locked by this booking.
+        // Check expiry before accepting payment.
+        LocalDateTime now = LocalDateTime.now();
+
+        LocalDateTime expiryTime = booking.getExpiresAt() != null
+                ? booking.getExpiresAt()
+                : booking.getBookingTime().plusMinutes(5);
+
+        if (!now.isBefore(expiryTime)) {
+
+            for (ShowSeat seat : showSeats) {
+                if (seat.getStatus() == SeatStatus.LOCKED) {
+                    seat.setStatus(SeatStatus.AVAILABLE);
+                }
+            }
+
+            booking.setStatus(BookingStatus.CANCELLED);
+
+            return new PaymentResponse(
+                    null,
+                    booking.getId(),
+                    booking.getTotalAmount(),
+                    "EXPIRED",
+                    request.getPaymentMethod(),
+                    null,
+                    now
+            );
+        }
+
+        // Verify seats are still locked.
         for (ShowSeat seat : showSeats) {
 
             if (seat.getStatus() != SeatStatus.LOCKED) {
@@ -102,16 +125,13 @@ public class PaymentService {
         payment.setAmount(booking.getTotalAmount());
         payment.setPaymentMethod(
                 request.getPaymentMethod().trim());
-        payment.setPaymentTime(LocalDateTime.now());
-
+        payment.setPaymentTime(now);
         payment.setStatus(PaymentStatus.PENDING);
 
-        Payment savedPayment =
-                paymentRepository.save(payment);
+        Payment savedPayment = paymentRepository.save(payment);
 
-        // Development-only simulated gateway result.
-        if (Boolean.TRUE.equals(
-                request.getSimulateSuccess())) {
+        // Development-only simulated payment gateway result.
+        if (Boolean.TRUE.equals(request.getSimulateSuccess())) {
 
             savedPayment.setStatus(PaymentStatus.SUCCESS);
 
@@ -124,6 +144,7 @@ public class PaymentService {
 
             booking.setStatus(BookingStatus.CONFIRMED);
 
+            // Confirmed ticket: seats are permanently booked.
             for (ShowSeat seat : showSeats) {
                 seat.setStatus(SeatStatus.BOOKED);
             }
@@ -141,16 +162,17 @@ public class PaymentService {
 
             booking.setStatus(BookingStatus.FAILED);
 
+            // Failed payment: release the temporary hold.
             for (ShowSeat seat : showSeats) {
                 seat.setStatus(SeatStatus.AVAILABLE);
             }
         }
 
-        Payment finalPayment =
-                paymentRepository.save(savedPayment);
+        Payment finalPayment = paymentRepository.save(savedPayment);
 
         return mapToResponse(finalPayment);
     }
+
     private void validateBookingOwnership(Booking booking) {
 
         String email = SecurityContextHolder
@@ -165,14 +187,15 @@ public class PaymentService {
                     "Booking not found with id: " + booking.getId());
         }
     }
+
     @Transactional(readOnly = true)
     public PaymentResponse getPaymentById(Long paymentId) {
 
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() ->
-                        new RuntimeException(
-                                "Payment not found with id: "
-                                        + paymentId));
+                        new ResourceNotFoundException(
+                                "Payment not found with id: " + paymentId));
+
         validateBookingOwnership(payment.getBooking());
 
         return mapToResponse(payment);

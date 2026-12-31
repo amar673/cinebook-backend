@@ -17,7 +17,6 @@ public class Booking {
     @JoinColumn(name = "show_id", nullable = false)
     private Show show;
 
-    // The user who created this booking
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -31,6 +30,9 @@ public class Booking {
 
     @Column(nullable = false)
     private LocalDateTime bookingTime;
+
+    // Temporary seat-hold expiry time
+    private LocalDateTime expiresAt;
 
     // Ticket check-in details
     @Column(nullable = false)
@@ -83,6 +85,14 @@ public class Booking {
 
     public void setBookingTime(LocalDateTime bookingTime) {
         this.bookingTime = bookingTime;
+    }
+
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(LocalDateTime expiresAt) {
+        this.expiresAt = expiresAt;
     }
 
     public boolean isCheckedIn() {
